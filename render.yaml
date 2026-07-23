@@ -1,0 +1,31 @@
+services:
+  - type: web
+    name: realtime-order-stream
+    runtime: node
+    region: oregon
+    plan: free
+    branch: main
+    autoDeploy: true
+    buildCommand: npm ci && npx prisma generate && npm run build
+    startCommand: npx prisma migrate deploy && npm run start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: DATABASE_URL
+        fromDatabase:
+          name: realtime-order-db
+          property: connectionString
+      - key: DATABASE_LISTENER_URL
+        fromDatabase:
+          name: realtime-order-db
+          property: connectionString
+
+databases:
+  - name: realtime-order-db
+    databaseName: orders
+    user: orders
+    region: oregon
+    plan: free
