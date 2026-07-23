@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Order Flow Console</title>
+    <link rel="stylesheet" href="/assets/app.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <div><h1>ORDER FLOW <span>// LIVE CONSOLE</span></h1><p class="sub">REST commands in, PostgreSQL trigger events out.</p></div>
+        <div id="connection" class="pill">● connecting WebSocket</div>
+      </header>
+      <div class="grid">
+        <section class="panel">
+          <h2>Create order</h2>
+          <form id="create-form">
+            <label>Customer<input name="customerName" value="Ada Lovelace" maxlength="160" required /></label>
+            <label>Product<input name="productName" value="AAPL" maxlength="160" required /></label>
+            <label>Status<select name="status"><option>PENDING</option><option>ACCEPTED</option><option>REJECTED</option><option>FILLED</option><option>CANCELLED</option></select></label>
+            <button type="submit">Create order</button>
+          </form>
+          <hr />
+          <h2>Modify active order</h2>
+          <form id="update-form">
+            <label>Order ID<input id="order-id" name="id" placeholder="Created order ID appears here" required /></label>
+            <label>New status<select name="status"><option>ACCEPTED</option><option>FILLED</option><option>CANCELLED</option><option>REJECTED</option><option>PENDING</option></select></label>
+            <div class="button-row"><button class="secondary" type="submit">Update status</button><button class="danger" id="delete-order" type="button">Delete</button></div>
+          </form>
+          <p id="notice" class="hint">Ready for an order command.</p>
+        </section>
+        <section class="panel"><h2>Realtime event feed</h2><div id="feed" class="feed"><p class="hint">Waiting for PostgreSQL notifications…</p></div></section>
+      </div>
+    </main>
+    <script src="/assets/app.js" defer></script>
+  </body>
+</html>

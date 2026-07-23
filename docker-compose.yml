@@ -1,0 +1,27 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: orders
+      POSTGRES_USER: orders
+      POSTGRES_PASSWORD: orders
+    ports: ["5432:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U orders -d orders"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+  app:
+    build: .
+    environment:
+      DATABASE_URL: postgresql://orders:orders@postgres:5432/orders?schema=public
+      DATABASE_LISTENER_URL: postgresql://orders:orders@postgres:5432/orders
+      HOST: 0.0.0.0
+    ports: ["3000:3000"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+volumes:
+  postgres-data:
