@@ -81,6 +81,8 @@ Open `http://localhost:3000/` for the included browser console. It creates, upda
 
 | Endpoint | Purpose |
 | --- | --- |
+| `GET /orders` | List orders (optional `status`, `customerName`, `productName`, `limit`) |
+| `GET /orders/:id` | Fetch a single order by UUID |
 | `POST /orders` | Create an order |
 | `PATCH /orders/:id` | Update an order |
 | `DELETE /orders/:id` | Delete an order |

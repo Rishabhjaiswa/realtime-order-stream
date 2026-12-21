@@ -1,7 +1,7 @@
 import type { FastifyInstance, RawReplyDefaultExpression, RawRequestDefaultExpression, RawServerDefault } from 'fastify';
 import type { Logger } from 'pino';
 import { z } from 'zod';
-import { createOrderSchema, updateOrderSchema } from '../../application/dto/order-dto.js';
+import { createOrderSchema, listOrdersQuerySchema, updateOrderSchema } from '../../application/dto/order-dto.js';
 import type { OrderService } from '../../application/services/order-service.js';
 
 const paramsSchema = z.object({ id: z.string().uuid() });
@@ -9,6 +9,12 @@ const paramsSchema = z.object({ id: z.string().uuid() });
 type AppInstance = FastifyInstance<RawServerDefault, RawRequestDefaultExpression, RawReplyDefaultExpression, Logger>;
 
 export function registerOrderController(app: AppInstance, service: OrderService): void {
+  app.get('/orders', async (request) => {
+    const query = listOrdersQuerySchema.parse(request.query);
+    const orders = await service.list(query);
+    return { data: orders };
+  });
+
   app.get('/orders/:id', async (request, reply) => {
     const { id } = paramsSchema.parse(request.params);
     const order = await service.get(id);
@@ -34,8 +40,8 @@ export function registerOrderController(app: AppInstance, service: OrderService)
   app.delete('/orders/:id', async (request, reply) => {
     const { id } = paramsSchema.parse(request.params);
     const startedAt = performance.now();
-    const order = await service.delete(id);
+    await service.delete(id);
     request.log.info({ requestId: request.id, databaseLatencyMs: performance.now() - startedAt }, 'Order deleted');
-    return reply.code(204).send({ data: order });
+    return reply.code(204).send();
   });
 }

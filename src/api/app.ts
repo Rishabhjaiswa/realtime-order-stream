@@ -22,7 +22,16 @@ export async function createApp(dependencies: {
 }): Promise<AppInstance> {
   const requestStarts = new Map<string, number>();
   const app: AppInstance = Fastify({ loggerInstance: dependencies.logger, requestIdHeader: 'x-request-id', genReqId: () => randomUUID() });
-  await app.register(helmet);
+  await app.register(helmet, {
+    contentSecurityPolicy: {
+      directives: {
+        defaultSrc: ["'self'"],
+        scriptSrc: ["'self'"],
+        styleSrc: ["'self'"],
+        connectSrc: ["'self'", 'ws:', 'wss:']
+      }
+    }
+  });
   await app.register(cors, { origin: dependencies.config.CORS_ORIGIN.split(',').map((origin) => origin.trim()), credentials: true });
 
   app.addHook('onRequest', (request, _reply, done) => { requestStarts.set(request.id, performance.now()); done(); });
